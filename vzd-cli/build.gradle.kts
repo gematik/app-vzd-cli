@@ -6,7 +6,7 @@ val nettyVersion: String by project
 
 plugins {
     id("de.gematik.directory.app-conventions")
-    kotlin("plugin.serialization") version "2.2.21"
+    kotlin("plugin.serialization") version "2.5.0"
     id("com.github.johnrengelman.shadow") version "8.1.1"
 }
 
