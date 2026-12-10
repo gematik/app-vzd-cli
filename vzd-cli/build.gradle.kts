@@ -79,7 +79,7 @@ dependencies {
     implementation("com.github.ajalt.clikt:clikt:3.5.1")
 
     // Validation framework
-    implementation("io.konform:konform-jvm:0.4.0")
+    implementation("io.konform:konform-jvm:0.11.1")
 
     // jackson yaml, the version must match the transitive dependency from hapi
     implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml")
