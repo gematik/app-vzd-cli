@@ -21,9 +21,10 @@
  * find details in the "Readme" file.
  */
 
-package de.gematik.ti.directory.bff
+package de.gematik.ti.directory.gui
 
-import de.gematik.ti.directory.cli.bff.directoryModule
+import de.gematik.ti.directory.cli.gui.LocalAccess
+import de.gematik.ti.directory.cli.gui.directoryModule
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
@@ -34,7 +35,10 @@ import io.ktor.server.resources.*
 fun main() {
     val port = 57036
 
+    val access = LocalAccess(port)
+    println(access.loginUrl)
+
     embeddedServer(Netty, port = port, host = "127.0.0.1") {
-        directoryModule()
+        directoryModule(access)
     }.start(wait = true)
 }

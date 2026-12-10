@@ -2,24 +2,26 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 
 val ktorVersion: String by project
 val bcVersion: String by project
+val nettyVersion: String by project
 
 plugins {
     id("de.gematik.directory.app-conventions")
-    kotlin("plugin.serialization") version "1.9.22"
+    kotlin("plugin.serialization") version "2.2.21"
     id("com.github.johnrengelman.shadow") version "8.1.1"
 }
 
 kotlin {
-    jvmToolchain(11)
+    jvmToolchain(17)
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 dependencies {
     implementation(project(":directory-lib"))
+    implementation(platform("io.netty:netty-bom:$nettyVersion"))
     // Align versions of all Kotlin components
     implementation(platform("org.jetbrains.kotlin:kotlin-bom"))
     implementation("org.jetbrains.kotlin:kotlin-stdlib")
@@ -80,15 +82,15 @@ dependencies {
     implementation("io.konform:konform-jvm:0.4.0")
 
     // jackson yaml, the version must match the transitive dependency from hapi
-    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.13.2")
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml")
 
     // Bouncy castle fpr crypto and certificates processing
-    shadow("org.bouncycastle:bcprov-jdk15on:$bcVersion")
-    shadow("org.bouncycastle:bcpkix-jdk15on:$bcVersion")
+    shadow("org.bouncycastle:bcprov-jdk18on:$bcVersion")
+    shadow("org.bouncycastle:bcpkix-jdk18on:$bcVersion")
 
     // bouncy castle again, just for unit tests
-    testImplementation("org.bouncycastle:bcprov-jdk15on:$bcVersion")
-    testImplementation("org.bouncycastle:bcpkix-jdk15on:$bcVersion")
+    testImplementation("org.bouncycastle:bcprov-jdk18on:$bcVersion")
+    testImplementation("org.bouncycastle:bcpkix-jdk18on:$bcVersion")
 }
 
 application {
@@ -163,7 +165,7 @@ tasks {
 }
 
 tasks.register<JavaExec>("serve") {
-    mainClass.set("de.gematik.ti.directory.bff.TestServerKt")
+    mainClass.set("de.gematik.ti.directory.gui.TestServerKt")
     // mainClass.set("de.gematik.ti.directory.cli.CliKt")
     // args = listOf("gui")
     classpath = sourceSets["test"].runtimeClasspath

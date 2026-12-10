@@ -36,7 +36,6 @@ Commands:
   fhir                 CLI for FHIR Directory
   gui                  Starts HTTP Server with GUI
   pers                 Process gematik SMC-B/HBA Exports
-  bff                  CLI to run client as microservice backend for frontend
   generate-completion  Generate a tab-complete script for the given shell
 ----
 
@@ -646,6 +645,8 @@ vzd-cli apo prod show 3-1234567890
 == `vzd-cli gui`: Directory GUI
 
 Durch den Befehl `vzd-cli gui` wird ein HTTP Server gestartet und ein neuer Browser-Tab mit GUI geöffnet.
+
+Der Server lauscht ausschließlich auf `127.0.0.1`. Der Zugriff auf die API ist durch ein Sitzungs-Cookie geschützt, das nur über den beim Start geöffneten, einmalig gültigen Login-Link gesetzt wird. Es gibt keinen Server-Modus für den Netzwerkbetrieb.
 
 == (Neu) `vzd-cli fhir`: FHIR Directory APIs
 

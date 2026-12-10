@@ -21,7 +21,7 @@
  * find details in the "Readme" file.
  */
 
-package de.gematik.ti.directory.cli.bff
+package de.gematik.ti.directory.cli.gui
 
 import de.gematik.ti.directory.DirectoryEnvironment
 import de.gematik.ti.directory.cli.GlobalConfig
@@ -59,12 +59,24 @@ class Global {
     )
 }
 
+private fun isValidProxyUrl(url: String): Boolean =
+    try {
+        val uri = java.net.URI(url)
+        uri.scheme?.lowercase() in setOf("http", "https") && !uri.host.isNullOrEmpty()
+    } catch (e: java.net.URISyntaxException) {
+        false
+    }
+
 fun Route.globalRoutes() {
     get<Global.Config> {
         call.respond(call.globalAPI.config)
     }
     post<Global.Config> {
         val config = call.receive<GlobalConfig>()
+        if (config.httpProxy.enabled && !isValidProxyUrl(config.httpProxy.proxyURL)) {
+            call.respond(HttpStatusCode.BadRequest, Outcome("INVALID_PROXY_URL", "Proxy URL must be http(s)://host[:port]"))
+            return@post
+        }
         call.globalAPI.config.updates.preReleasesEnabled = config.updates.preReleasesEnabled
         call.globalAPI.config.httpProxy.enabled = config.httpProxy.enabled
         call.globalAPI.config.httpProxy.proxyURL = config.httpProxy.proxyURL

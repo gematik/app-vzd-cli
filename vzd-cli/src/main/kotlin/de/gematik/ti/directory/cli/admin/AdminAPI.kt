@@ -27,8 +27,6 @@ import de.gematik.ti.directory.ClientCredentialsAuthenticator
 import de.gematik.ti.directory.DirectoryAuthException
 import de.gematik.ti.directory.admin.*
 import de.gematik.ti.directory.cli.GlobalAPI
-import de.gematik.ti.directory.cli.bff.TokenProvider
-import de.gematik.ti.directory.cli.bff.TokenStoreTokenProvider
 import de.gematik.ti.directory.cli.fhir.FhirAPI
 import de.gematik.ti.directory.cli.util.FileObjectStore
 import de.gematik.ti.directory.cli.util.KeyStoreVault
@@ -79,8 +77,6 @@ class AdminAPI(
 ) {
     val config by lazy { loadConfig() }
 
-    var tokenProvider: TokenProvider = TokenStoreTokenProvider()
-
     fun createClient(env: AdminEnvironment): Client {
         val envConfig = config.environment(env)
         val client =
@@ -88,7 +84,7 @@ class AdminAPI(
                 apiURL = envConfig.apiURL
                 auth {
                     accessToken {
-                        tokenProvider.accessTokenFor(envConfig.apiURL) ?: throw DirectoryAuthException("You are not logged in to environment: $env")
+                        TokenStore().accessTokenFor(envConfig.apiURL)?.accessToken ?: throw DirectoryAuthException("You are not logged in to environment: $env")
                     }
                 }
                 if (globalAPI.config.httpProxy.enabled) {
@@ -115,7 +111,7 @@ class AdminAPI(
     fun openVault(vaultPassword: String): KeyStoreVault = KeyStoreVaultProvider().open(vaultPassword, SERVICE_NAME)
 
     suspend fun status(includeBackendInfo: Boolean = false): AdminStatus {
-        tokenProvider.updateTokens()
+        TokenStore().removeExpired()
         // force reload from file in case smth changed in between the requests
         val config = loadConfig()
         val envInfoList =
@@ -132,7 +128,7 @@ class AdminAPI(
                     }
                 val accessible =
                     try {
-                        tokenProvider.accessTokenFor(it.value.apiURL) != null
+                        TokenStore().accessTokenFor(it.value.apiURL) != null
                     } catch (e: Exception) {
                         logger.error(e) { "Error while checking environment status: ${it.key}" }
                         false
