@@ -37,7 +37,7 @@
     "@angular/platform-browser": "^21.2.25",
     "@angular/platform-browser-dynamic": "^21.2.25",
     "@angular/router": "^21.2.25",
-    "@carbon/icons": "^11.85.0",
+    "@carbon/icons": "^11.93.0",
     "@carbon/styles": "^1.112.0",
     "@types/fhir": "^0.0.44",
     "carbon-components-angular": "^5.72.2",
