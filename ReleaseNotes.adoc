@@ -4,6 +4,7 @@
 
 - Sicherheit: Der Befehl `vzd-cli bff` (Backend-Modus) wurde entfernt. Er lauschte ohne Authentifizierung auf allen Netzwerkschnittstellen. Betroffen ist Version 3.3.0.
 - Sicherheit: `vzd-cli gui` ist gegen Zugriffe aus dem Browser und von anderen lokalen Benutzern gehärtet: Host-Prüfung (DNS-Rebinding), Origin-Prüfung, Sitzungs-Cookie mit einmalig gültigem Login-Link, Security-Header (CSP, `X-Frame-Options`) und Validierung der Proxy-URL.
+- Bugfix: Die Schnellsuche mit Ortsangabe konnte mit `ArrayIndexOutOfBoundsException` abbrechen, weil parallele Abfragen in dieselbe Liste schrieben
 - Abhängigkeiten aktualisiert, um bekannte Sicherheitslücken zu schließen: Bouncy Castle (`jdk15on` 1.70 -> `jdk18on` 1.87), Ktor 2.3.13, Netty 4.1.142, HAPI FHIR 7.6.1 mit `org.hl7.fhir` 6.10.4, Jackson 2.22, Logback 1.5, Guava, SnakeYAML u. a.
 - Die Java-Mindestversion ist jetzt 17 (bisher 11), Build mit Kotlin 2.2
 - GUI-Build-Abhängigkeiten (npm) aktualisiert, `npm audit` meldet keine Schwachstellen mehr
