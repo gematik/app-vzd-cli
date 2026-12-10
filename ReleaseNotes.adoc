@@ -2,14 +2,31 @@
 
 == Version 3.4.0
 
-- Sicherheit: Der Befehl `vzd-cli bff` (Backend-Modus) wurde entfernt. Er lauschte ohne Authentifizierung auf allen Netzwerkschnittstellen. Betroffen ist Version 3.3.0.
-- Sicherheit: `vzd-cli gui` ist gegen Zugriffe aus dem Browser und von anderen lokalen Benutzern gehärtet: Host-Prüfung (DNS-Rebinding), Origin-Prüfung, Sitzungs-Cookie mit einmalig gültigem Login-Link, Security-Header (CSP, `X-Frame-Options`) und Validierung der Proxy-URL.
-- Bugfix: Die Schnellsuche mit Ortsangabe konnte mit `ArrayIndexOutOfBoundsException` abbrechen, weil parallele Abfragen in dieselbe Liste schrieben
-- Abhängigkeiten aktualisiert, um bekannte Sicherheitslücken zu schließen: Bouncy Castle (`jdk15on` 1.70 -> `jdk18on` 1.87), Ktor 2.3.13, Netty 4.1.142, HAPI FHIR 7.6.1 mit `org.hl7.fhir` 6.10.4, Jackson 2.22, Logback 1.5, Guava, SnakeYAML u. a.
-- Die Java-Mindestversion ist jetzt 17 (bisher 11), Build mit Kotlin 2.2
-- GUI-Build-Abhängigkeiten (npm) aktualisiert, `npm audit` meldet keine Schwachstellen mehr
-- Lizenzheader (EUPL-1.2) in allen Quelldateien ergänzt
-- GUI: Angular auf 21.2.25 aktualisiert und Sicherheitslücken in transitiven Abhängigkeiten behoben (Dependabot)
+Sicherheit
+
+- Der Befehl `vzd-cli bff` (Backend-Modus) wurde entfernt. Er lauschte ohne Authentifizierung auf allen Netzwerkschnittstellen und stellte die Verzeichnis-Administrations-API mit dem Zugriffstoken des Dienstes bereit. Betroffen ist Version 3.3.0. Wer `bff` betrieben hat, sollte die verwendeten Client-Credentials rotieren.
+- `vzd-cli gui` ist gegen Zugriffe aus dem Browser und von anderen lokalen Benutzern gehärtet:
+    - Der Server lauscht weiterhin nur auf `127.0.0.1` und akzeptiert nur Anfragen mit passendem `Host`-Header (Schutz gegen DNS-Rebinding).
+    - Die API ist nur mit einem Sitzungs-Cookie (`HttpOnly`, `SameSite=Strict`) erreichbar. Das Cookie wird über den beim Start geöffneten, einmalig gültigen Login-Link gesetzt. Wird die GUI manuell aufgerufen, muss dieser Link aus der Konsole verwendet werden.
+    - `Origin`-Prüfung auf allen API-Aufrufen.
+    - Security-Header: `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Cache-Control: no-store`.
+    - Die HTTP-Proxy-URL in den Einstellungen wird validiert (`http(s)://host`).
+    - Ist der Port bereits belegt, meldet `vzd-cli gui` dies und öffnet nicht mehr die URL des belegenden Prozesses. Ein anderer Port kann mit `--port` gewählt werden.
+- Das Docker-Image läuft nicht mehr als `root`, sondern als Benutzer `vzd`. Die Konfiguration liegt unter `/home/vzd/.telematik`.
+- Abhängigkeiten aktualisiert, um bekannte Sicherheitslücken zu schließen: Bouncy Castle (`jdk15on` 1.70 -> `jdk18on` 1.87), Ktor 2.3.13, Netty 4.1.142, HAPI FHIR 7.6.1 mit `org.hl7.fhir` 6.10.4, Jackson 2.22, Logback 1.5, Guava, SnakeYAML, Commons IO/Lang/Text u. a.
+- GUI-Build-Abhängigkeiten (npm) aktualisiert und gepatchte Versionen transitiver Abhängigkeiten festgelegt, `npm audit` meldet keine Schwachstellen mehr. Das ausgelieferte GUI-Bundle ist unverändert.
+- Dependabot für Gradle und npm konfiguriert.
+
+Änderungen
+
+- Die Java-Mindestversion ist jetzt 17 (bisher 11). Die behobenen Versionen von `org.hl7.fhir` setzen Java 17 voraus.
+- Build mit Kotlin 2.2.21, Tests mit kotest 6.
+- Lizenzheader (EUPL-1.2) in allen Quelldateien ergänzt.
+- GUI: Angular auf 21.2.25 aktualisiert und Sicherheitslücken in transitiven Abhängigkeiten behoben (Dependabot).
+
+Bugfixes
+
+- Die Schnellsuche mit Ortsangabe konnte mit einer `ArrayIndexOutOfBoundsException` abbrechen, weil parallele Abfragen in dieselbe Liste schrieben.
 
 == Version 3.3.0
 
