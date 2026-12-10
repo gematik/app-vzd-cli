@@ -57,7 +57,7 @@ dependencies {
     // implementation("org.ldaptive:ldaptive:2.1.1")
 
     // Text-GUI: Progressbar
-    implementation("me.tongfei:progressbar:0.9.5")
+    implementation("me.tongfei:progressbar:0.10.2")
     // Text-GUI: Text Tables
     implementation("hu.vissy.plain-text-table:ptt-kotlin:1.1.7")
     implementation("hu.vissy.plain-text-table:ptt-core:3.0.0")
