@@ -1,7 +1,7 @@
 
 plugins {
     id("de.gematik.directory.library-conventions")
-    kotlin("plugin.serialization") version "2.2.21"
+    kotlin("plugin.serialization") version "2.5.0"
 }
 
 kotlin {
