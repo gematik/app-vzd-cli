@@ -46,7 +46,7 @@ dependencies {
     implementation("net.mamoe.yamlkt:yamlkt:0.13.0")
 
     // CSV support
-    implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.7.0")
+    implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.10.0")
 
     // HAPI-FHIR Model classes
     // val hapiVersion: String by project
