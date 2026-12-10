@@ -4,7 +4,21 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # org.hl7.fhir.* must stay in step with the HAPI FHIR version
+      - dependency-name: "ca.uhn.hapi.fhir:org.hl7.fhir.*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /directory-app
     schedule:
       interval: weekly
+    groups:
+      angular:
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+          - "zone.js"
+      carbon:
+        patterns:
+          - "@carbon/*"
+          - "carbon-components-angular"
