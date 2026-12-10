@@ -23,7 +23,7 @@
 
 package de.gematik.ti.directory.admin
 
-import io.kotest.common.runBlocking
+import kotlinx.coroutines.runBlocking
 import io.kotest.core.spec.style.FeatureSpec
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe

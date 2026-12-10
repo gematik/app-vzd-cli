@@ -21,7 +21,7 @@
  * find details in the "Readme" file.
  */
 
-package de.gematik.ti.directory.cli.bff
+package de.gematik.ti.directory.cli.gui
 
 import de.gematik.ti.directory.DirectoryAuthException
 import de.gematik.ti.directory.admin.AdminResponseException
@@ -53,25 +53,18 @@ val GlobalAPIKeyAttributeName = AttributeKey<GlobalAPI>("GlobalAPI")
 
 val logger = KotlinLogging.logger {}
 
-class Configuration(
-    val globalAPI: GlobalAPI,
-    val adminAPI: AdminAPI,
-    var routing: (Routing.() -> Unit)? = null,
-)
-
 /**
- * Backend for Frontend module for Directory BFF (Backend for Frontend)
+ * Server module of the local GUI. Must only be served on loopback behind [LocalAccess].
  */
-fun Application.directoryModule(configure: Configuration.() -> Unit = {}) {
+fun Application.directoryModule(access: LocalAccess) {
     val globalAPI = GlobalAPI()
     val adminAPI = AdminAPI(globalAPI)
     val fhirAPI = FhirAPI(globalAPI)
-    val cfg = Configuration(globalAPI, adminAPI)
-    // allow external code to customize the configuration
-    configure(cfg)
     attributes.put(GlobalAPIKeyAttributeName, globalAPI)
     attributes.put(AdminAPIAttributeName, adminAPI)
     attributes.put(FhirAPIAttributeName, fhirAPI)
+
+    installLocalAccess(access)
 
     install(ContentNegotiation) {
         json(
@@ -88,29 +81,24 @@ fun Application.directoryModule(configure: Configuration.() -> Unit = {}) {
     }
     install(Resources)
 
-    if (cfg.routing != null) {
-        // allow overriding the routing
-        routing(cfg.routing!!)
-    } else {
-        routing {
-            route("api") {
-                globalRoutes()
-                vaultRoute()
-                adminRoutes()
-                fhirRoutes()
-            }
+    routing {
+        route("api") {
+            globalRoutes()
+            vaultRoute()
+            adminRoutes()
+            fhirRoutes()
+        }
 
-            route("api/{...}") {
-                handle {
-                    call.respond(HttpStatusCode.NotFound)
-                }
+        route("api/{...}") {
+            handle {
+                call.respond(HttpStatusCode.NotFound)
             }
+        }
 
-            singlePageApplication {
-                useResources = true
-                filesPath = "directory-app/browser"
-                defaultPage = "index.html"
-            }
+        singlePageApplication {
+            useResources = true
+            filesPath = "directory-app/browser"
+            defaultPage = "index.html"
         }
     }
 

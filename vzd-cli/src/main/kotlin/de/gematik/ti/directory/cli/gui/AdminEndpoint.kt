@@ -21,7 +21,7 @@
  * find details in the "Readme" file.
  */
 
-package de.gematik.ti.directory.cli.bff
+package de.gematik.ti.directory.cli.gui
 
 import de.gematik.ti.directory.DirectoryEnvironment
 import de.gematik.ti.directory.admin.BaseDirectoryEntry

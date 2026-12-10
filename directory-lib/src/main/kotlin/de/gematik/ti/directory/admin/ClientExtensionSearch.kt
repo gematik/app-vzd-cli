@@ -24,8 +24,8 @@
 package de.gematik.ti.directory.admin
 
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.joinAll
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
@@ -185,65 +185,51 @@ suspend fun Client.quickSearch(searchQuery: String): SearchResults {
 
     val self = this
     val entries =
-        buildList {
-            val entriesList = this
-            withContext(Dispatchers.IO) {
-                if (!namesAndLocalities.positions.any { it.type == TokenType.LocalityName }) {
-                    // no localities in search query
-                    self
-                        .readDirectoryEntry(
-                            buildMap {
-                                putAll(fixedParams)
-                                if (namesAndLocalities.positions.isNotEmpty()) {
-                                    put("displayName", namesAndLocalities.joinAll().leadindAndTrailingAsterisks())
-                                }
-                            },
-                        )?.apply { addAll(this) }
-                } else {
-                    // for each locality token query the API
-                    // queries are fired in parallel using co-routines
+        withContext(Dispatchers.IO) {
+            if (!namesAndLocalities.positions.any { it.type == TokenType.LocalityName }) {
+                // no localities in search query
+                self.readDirectoryEntry(
+                    buildMap {
+                        putAll(fixedParams)
+                        if (namesAndLocalities.positions.isNotEmpty()) {
+                            put("displayName", namesAndLocalities.joinAll().leadindAndTrailingAsterisks())
+                        }
+                    },
+                ) ?: emptyList()
+            } else {
+                // for each locality token query the API
+                // queries are fired in parallel; results are merged after all of them have finished
+                val queries =
                     buildList {
                         namesAndLocalities.positions.filter { it.type == TokenType.LocalityName }.forEach { localityPos ->
                             add(
-                                launch {
-                                    self
-                                        .readDirectoryEntry(
-                                            buildMap {
-                                                putAll(fixedParams)
-                                                put("localityName", namesAndLocalities.join(localityPos).trailingAsterisk())
-                                                if (namesAndLocalities.positions.size > 1) {
-                                                    put(
-                                                        "displayName",
-                                                        namesAndLocalities.joinAllExcept(localityPos).leadindAndTrailingAsterisks(),
-                                                    )
-                                                }
-                                            },
-                                        )?.apply {
-                                            entriesList.addAll(this)
-                                        }
+                                buildMap {
+                                    putAll(fixedParams)
+                                    put("localityName", namesAndLocalities.join(localityPos).trailingAsterisk())
+                                    if (namesAndLocalities.positions.size > 1) {
+                                        put(
+                                            "displayName",
+                                            namesAndLocalities.joinAllExcept(localityPos).leadindAndTrailingAsterisks(),
+                                        )
+                                    }
                                 },
                             )
                             // finish with query without localityName
                             if (tokenizerResult.positions.size > 0) {
                                 add(
-                                    launch {
-                                        self
-                                            .readDirectoryEntry(
-                                                buildMap {
-                                                    putAll(fixedParams)
-                                                    put("displayName", namesAndLocalities.joinAll().leadindAndTrailingAsterisks())
-                                                },
-                                            )?.apply {
-                                                entriesList.addAll(this)
-                                            }
+                                    buildMap {
+                                        putAll(fixedParams)
+                                        put("displayName", namesAndLocalities.joinAll().leadindAndTrailingAsterisks())
                                     },
                                 )
                             }
                         }
-                    }.apply {
-                        logger.info { "Executing $size Admin API calls" }
-                    }.joinAll()
-                }
+                    }
+                logger.info { "Executing ${queries.size} Admin API calls" }
+                queries
+                    .map { query -> async { self.readDirectoryEntry(query) ?: emptyList() } }
+                    .awaitAll()
+                    .flatten()
             }
         }
 

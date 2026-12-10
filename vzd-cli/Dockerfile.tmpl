@@ -14,4 +14,7 @@ RUN mv vzd-cli-${VERSION} vzd-cli
 FROM eclipse-temurin:21
 COPY --from=builder /app/vzd-cli /app/vzd-cli
 
+RUN useradd --create-home --shell /usr/sbin/nologin vzd
+USER vzd
+
 ENTRYPOINT ["/app/vzd-cli/bin/vzd-cli"]
