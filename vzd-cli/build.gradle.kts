@@ -76,7 +76,7 @@ dependencies {
     implementation("io.ktor:ktor-server-auth:$ktorVersion")
 
     // Clikt library for creating nice CLI
-    implementation("com.github.ajalt.clikt:clikt:3.5.1")
+    implementation("com.github.ajalt.clikt:clikt:5.2.1")
 
     // Validation framework
     implementation("io.konform:konform-jvm:0.4.0")
