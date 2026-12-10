@@ -1,6 +1,6 @@
 = Changelog `vzd-cli`
 
-== Unreleased
+== Version 3.4.0
 
 - Sicherheit: Der Befehl `vzd-cli bff` (Backend-Modus) wurde entfernt. Er lauschte ohne Authentifizierung auf allen Netzwerkschnittstellen. Betroffen ist Version 3.3.0.
 - Sicherheit: `vzd-cli gui` ist gegen Zugriffe aus dem Browser und von anderen lokalen Benutzern gehärtet: Host-Prüfung (DNS-Rebinding), Origin-Prüfung, Sitzungs-Cookie mit einmalig gültigem Login-Link, Security-Header (CSP, `X-Frame-Options`) und Validierung der Proxy-URL.
