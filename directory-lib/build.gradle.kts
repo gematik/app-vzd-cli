@@ -27,7 +27,7 @@ dependencies {
         api("ca.uhn.hapi.fhir:org.hl7.fhir.r4:6.10.4")
         api("ca.uhn.hapi.fhir:org.hl7.fhir.utilities:6.10.4")
         api("ca.uhn.hapi.fhir:org.hl7.fhir.convertors:6.10.4")
-        api("io.opentelemetry:opentelemetry-api:1.67.0")
+        api("io.opentelemetry:opentelemetry-api:1.68.0")
     }
     // Proper Dates support
     api("org.jetbrains.kotlinx:kotlinx-datetime:0.4.0")
