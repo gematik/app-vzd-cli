@@ -26,7 +26,7 @@ dependencies {
         api("org.yaml:snakeyaml:2.7")
         api("ca.uhn.hapi.fhir:org.hl7.fhir.r4:6.10.4")
         api("ca.uhn.hapi.fhir:org.hl7.fhir.utilities:6.10.4")
-        api("ca.uhn.hapi.fhir:org.hl7.fhir.convertors:6.10.4")
+        api("ca.uhn.hapi.fhir:org.hl7.fhir.convertors:7.0.9")
         api("io.opentelemetry:opentelemetry-api:1.67.0")
     }
     // Proper Dates support
