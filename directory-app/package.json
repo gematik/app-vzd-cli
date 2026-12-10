@@ -32,7 +32,7 @@
     "@angular/animations": "^21.2.25",
     "@angular/common": "^21.2.25",
     "@angular/compiler": "^21.2.25",
-    "@angular/core": "^21.2.25",
+    "@angular/core": "^22.3.2",
     "@angular/forms": "^21.2.25",
     "@angular/platform-browser": "^21.2.25",
     "@angular/platform-browser-dynamic": "^21.2.25",
