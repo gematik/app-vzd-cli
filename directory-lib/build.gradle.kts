@@ -30,7 +30,7 @@ dependencies {
         api("io.opentelemetry:opentelemetry-api:1.68.0")
     }
     // Proper Dates support
-    api("org.jetbrains.kotlinx:kotlinx-datetime:0.4.0")
+    api("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
     // Kotlin logging wrapper
     api("io.github.microutils:kotlin-logging:3.0.4")
     // logback logging backend
